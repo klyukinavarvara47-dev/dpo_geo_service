@@ -131,7 +131,7 @@ def create_h3_grid(bbox, resolution=9):  # Строим гексагоны H3 в
     """
     bbox_polygon = box(*bbox)  # *bbox распаковывает tuple в аргументы
 
-    h3_indexes = sorted(h3.polyfill_geojson(  # Отбираем ячейки, чьи центры попали в полигон.
+    h3_indexes = sorted(h3.geo_to_cells(bbox_polygon, h3_resolution))  # Отбираем ячейки, чьи центры попали в полигон.
         bbox_polygon.__geo_interface__,  # Shapely передаёт границы в представлении GeoJSON.
         resolution  # Передаём уровень детализации сетки.
     ))
@@ -141,10 +141,10 @@ def create_h3_grid(bbox, resolution=9):  # Строим гексагоны H3 в
         center_lat = (south + north) / 2  # Вычисляем широту центра области.
         center_lng = (west + east) / 2  # Вычисляем долготу центра области.
 
-        h3_indexes = [h3.geo_to_h3(center_lat, center_lng, resolution)]  # Индекс ячейки по координатам точки.
+        h3_indexes = [h3.latlng_to_cell(center_lat, center_lng, resolution)]  # Индекс ячейки по координатам точки.
 
     h3_geometries = [  # Превращаем индексы ячеек в полигоны.
-        Polygon(h3.h3_to_geo_boundary(h, geo_json=True))  # Вершины в порядке «долгота, широта».
+        Polygon([(lng, lat) for lat, lng in h3.cell_to_boundary(h)])  # Вершины в порядке «долгота, широта».
         for h in h3_indexes  # Получаем геометрию каждого индекса.
     ]
 
