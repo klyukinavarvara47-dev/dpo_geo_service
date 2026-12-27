@@ -251,7 +251,7 @@ def run_analysis(bbox, tags_config, weights=None, h3_resolution=9):  # Выпо�
     area = gpd.GeoSeries([box(*bbox)], crs=CRS_GEO)  # Создаём границы области в WGS 84.
     metric_crs = area.estimate_utm_crs()  # Локальная UTM подходит для измерений в метрах.
     area_m2 = area.to_crs(metric_crs).area.iloc[0]  # Измеряем площадь участка в квадратных метрах.
-    if area_m2 / h3.cell_area(h3_resolution, unit="m^2") > MAX_CELLS:  # Оцениваем размер сетки до построения.
+    if area_m2 / h3.average_hexagon_area(h3_resolution, unit="m^2") > MAX_CELLS:  # Оцениваем размер сетки до построения.
         raise ValueError("Сетка слишком велика. Уменьшите область или разрешение H3.")  # Предлагаем уменьшить участок или уровень детализации.
 
     h3_gdf = create_h3_grid(bbox, h3_resolution).to_crs(metric_crs)  # Переводим сетку в метрическую проекцию.
