@@ -131,10 +131,9 @@ def create_h3_grid(bbox, resolution=9):  # Строим гексагоны H3 в
     """
     bbox_polygon = box(*bbox)  # *bbox распаковывает tuple в аргументы
 
-    h3_indexes = sorted(h3.geo_to_cells(bbox_polygon, h3_resolution))  # Отбираем ячейки, чьи центры попали в полигон.
-        bbox_polygon.__geo_interface__,  # Shapely передаёт границы в представлении GeoJSON.
-        resolution  # Передаём уровень детализации сетки.
-    ))
+    h3_indexes = sorted(
+    h3.geo_to_cells(bbox_polygon.__geo_interface__, resolution)
+)  # Отбираем ячейки, чьи центры попали в полигон.
 
     if not h3_indexes:  # На очень маленьком участке берём ячейку, содержащую его центр.
         west, south, east, north = bbox  # Координаты прямоугольника в WGS 84.
